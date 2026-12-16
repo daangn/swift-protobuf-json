@@ -168,18 +168,19 @@ private enum WellKnownDecoders {
       public init(from decoder: any Swift.Decoder) throws {
         self.init()
         let container = try decoder.singleValueContainer()
+        // Each failed attempt builds a `DecodingError`, so the common JSON types are tried first.
         if container.decodeNil() {
           self.nullValue = .nullValue
-        } else if let bool = try? container.decode(Bool.self) {
-          self.boolValue = bool
-        } else if let number = try? container.decode(Double.self) {
-          self.numberValue = number
         } else if let string = try? container.decode(String.self) {
           self.stringValue = string
-        } else if let list = try? container.decode(SwiftProtobuf.Google_Protobuf_ListValue.self) {
-          self.listValue = list
         } else if let structValue = try? container.decode(SwiftProtobuf.Google_Protobuf_Struct.self) {
           self.structValue = structValue
+        } else if let number = try? container.decode(Double.self) {
+          self.numberValue = number
+        } else if let list = try? container.decode(SwiftProtobuf.Google_Protobuf_ListValue.self) {
+          self.listValue = list
+        } else if let bool = try? container.decode(Bool.self) {
+          self.boolValue = bool
         }
       }
     }

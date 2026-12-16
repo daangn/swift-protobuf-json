@@ -23,16 +23,16 @@ extension SwiftProtobuf.Google_Protobuf_Value: @retroactive Decodable {
     let container = try decoder.singleValueContainer()
     if container.decodeNil() {
       self.nullValue = .nullValue
-    } else if let bool = try? container.decode(Bool.self) {
-      self.boolValue = bool
-    } else if let number = try? container.decode(Double.self) {
-      self.numberValue = number
     } else if let string = try? container.decode(String.self) {
       self.stringValue = string
-    } else if let list = try? container.decode(SwiftProtobuf.Google_Protobuf_ListValue.self) {
-      self.listValue = list
     } else if let structValue = try? container.decode(SwiftProtobuf.Google_Protobuf_Struct.self) {
       self.structValue = structValue
+    } else if let number = try? container.decode(Double.self) {
+      self.numberValue = number
+    } else if let list = try? container.decode(SwiftProtobuf.Google_Protobuf_ListValue.self) {
+      self.listValue = list
+    } else if let bool = try? container.decode(Bool.self) {
+      self.boolValue = bool
     }
   }
 }
@@ -93,6 +93,29 @@ struct StructDecoderTests {
     #expect(list.values[2].boolValue == false)
 
     #expect(value.fields["nested"]?.structValue.fields["inner"]?.stringValue == "x")
+  }
+
+  @Test("keeps each JSON type when another type could also read the text")
+  func keepsJSONTypeOfLookalikeValues() throws {
+    let json = """
+      {
+        "numericString": "42",
+        "boolString": "true",
+        "zero": 0,
+        "one": 1,
+        "emptyList": [],
+        "emptyObject": {}
+      }
+      """.data(using: .utf8)!
+
+    let value = try JSONDecoder().decode(SwiftProtobuf.Google_Protobuf_Struct.self, from: json)
+
+    #expect(value.fields["numericString"]?.kind == .stringValue("42"))
+    #expect(value.fields["boolString"]?.kind == .stringValue("true"))
+    #expect(value.fields["zero"]?.kind == .numberValue(0))
+    #expect(value.fields["one"]?.kind == .numberValue(1))
+    #expect(value.fields["emptyList"]?.kind == .listValue(.init()))
+    #expect(value.fields["emptyObject"]?.kind == .structValue(.init()))
   }
 
   @Test("empty object decodes to empty fields")

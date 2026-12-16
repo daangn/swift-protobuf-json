@@ -121,6 +121,11 @@ struct CrossPackageStubEmitterTests {
     #expect(output.contains("struct _JSONObjectKey: Swift.CodingKey"))
     // …populating real storage rather than dropping to the zero value.
     #expect(output.contains("self.fields = fields"))
+    // Each failed attempt builds a `DecodingError`, so the common JSON types are tried first.
+    let attempts = ["String", "SwiftProtobuf.Google_Protobuf_Struct", "Double", "SwiftProtobuf.Google_Protobuf_ListValue", "Bool"]
+      .compactMap { output.range(of: "try? container.decode(\($0).self)")?.lowerBound }
+    #expect(attempts.count == 5)
+    #expect(attempts == attempts.sorted())
     #expect(!output.contains("init(from decoder: any Swift.Decoder) throws { self.init() }"))
   }
 

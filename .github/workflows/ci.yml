@@ -13,6 +13,8 @@ concurrency:
 jobs:
   test:
     name: swift test (${{ matrix.os }})
+    # The private source repository runs ci-internal.yml on its own runners.
+    if: github.repository == 'daangn/swift-protobuf-json'
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +46,7 @@ jobs:
     # files byte-for-byte. Drift means somebody hand-edited a generated
     # artifact.
     name: regen-goldens is idempotent
+    if: github.repository == 'daangn/swift-protobuf-json'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
